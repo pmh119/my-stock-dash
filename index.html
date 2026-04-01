@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>TOP3 Market Brief</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#07070f;color:#e0e0e0;font-family:'DM Sans',sans-serif;min-height:100vh;padding:24px 18px 60px;
+  background-image:radial-gradient(ellipse 80% 45% at 50% -5%,rgba(240,192,64,.06),transparent)}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-thumb{background:#1e1e2e;border-radius:2px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* header */
+#header{max-width:1100px;margin:0 auto 24px;display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:10px}
+#logo{font-family:'DM Serif Display',serif;font-size:30px;font-weight:400;letter-spacing:-.5px;color:#fff;line-height:1}
+#logo span{color:#f0c040}
+#sub{font-size:10px;color:#252535;margin-top:5px;font-family:'Space Mono',monospace}
+#meta{text-align:right}
+#ts{font-size:9px;color:#252535;font-family:'Space Mono',monospace}
+#live{display:flex;align-items:center;gap:4px;justify-content:flex-end;margin-top:3px}
+#liveDot{width:5px;height:5px;border-radius:50%;background:#00e676;animation:pulse 2s infinite;box-shadow:0 0 4px #00e676}
+#liveText{font-size:9px;color:#00e676;font-family:'Space Mono',monospace}
+
+/* grid */
+#grid{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(295px,1fr));gap:14px}
+
+/* section */
+.section{background:linear-gradient(150deg,#0f0f18,#0b0b13);border:1px solid rgba(255,255,255,0.055);border-radius:13px;padding:20px 20px 16px;box-shadow:0 4px 36px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,0.025)}
+.section-news   {border-top:2px solid #ff6b35}
+.section-uv     {border-top:2px solid #00e676}
+.section-vol    {border-top:2px solid #ff6d00}
+
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.sec-title{display:flex;align-items:center;gap:8px}
+.sec-title h2{font-family:'DM Serif Display',serif;font-size:13.5px;font-weight:700;color:#ccc;letter-spacing:.3px}
+.refresh-btn{background:none;border:1px solid rgba(255,255,255,0.07);color:#333;padding:2px 8px;border-radius:5px;cursor:pointer;font-size:9px;font-family:'Space Mono',monospace;letter-spacing:1px;transition:all .2s}
+.refresh-btn:hover{color:#777;border-color:rgba(255,255,255,0.18)}
+
+/* spinner */
+.spinner-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;padding:38px 0}
+.spinner{width:28px;height:28px;border:2px solid rgba(240,192,64,.15);border-top:2px solid #f0c040;border-radius:50%;animation:spin .7s linear infinite}
+.spinner-text{color:#444;font-size:10px;letter-spacing:3px;font-family:'Space Mono',monospace}
+
+/* error */
+.err-wrap{text-align:center;padding:26px 0}
+.err-icon{font-size:26px;margin-bottom:8px}
+.err-msg{font-size:12px;color:#555;margin-bottom:12px}
+.err-btn{background:none;border:1px solid #ff4545;color:#ff4545;padding:5px 14px;border-radius:6px;cursor:pointer;font-size:11px;font-family:'Space Mono',monospace}
+
+/* card base */
+.card{padding:15px 0;animation:fadeUp .3s ease both}
+.card:not(:last-child){border-bottom:1px solid rgba(255,255,255,0.05)}
+.rank-badge{flex-shrink:0;width:36px;height:36px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:15px;font-weight:700}
+.card-inner{display:flex;gap:13px}
+.card-body{flex:1;min-width:0}
+
+/* news */
+.news-meta{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.impact-badge{font-size:8px;font-family:'Space Mono',monospace;letter-spacing:1px;padding:1px 6px;border-radius:3px}
+.news-source{font-size:10px;color:#3d3d4d;font-family:'Space Mono',monospace}
+.news-headline{display:block;font-size:13px;font-weight:600;color:#d8d8d8;line-height:1.45;margin-bottom:4px;text-decoration:none;transition:color .15s}
+.news-headline:hover{color:#f0c040}
+.news-summary{font-size:11px;color:#555;line-height:1.55}
+
+/* uv */
+.ticker-row{display:flex;align-items:baseline;gap:7px;margin-bottom:7px}
+.ticker{font-family:'Space Mono',monospace;font-size:13px;color:#f0c040;font-weight:700}
+.stock-name{font-size:12px;color:#777}
+.sector-tag{font-size:9px;color:#333;font-family:'Space Mono',monospace}
+.metric-grid{display:grid;grid-template-columns:repeat(5,1fr);background:rgba(255,255,255,0.025);border-radius:6px;overflow:hidden;border:1px solid rgba(255,255,255,0.05);margin-bottom:7px}
+.metric-cell{padding:7px 2px;text-align:center;border-right:1px solid rgba(255,255,255,0.04)}
+.metric-cell:last-child{border-right:none}
+.metric-label{font-size:7px;color:#333;letter-spacing:1px;font-family:'Space Mono',monospace;margin-bottom:2px}
+.metric-val{font-size:10.5px;font-family:'Space Mono',monospace}
+.today-row{display:flex;align-items:center;gap:5px}
+.today-label{font-size:8px;color:#333;font-family:'Space Mono',monospace;letter-spacing:1px}
+.today-val{font-size:11px;font-family:'Space Mono',monospace}
+
+/* vol */
+.vol-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px}
+.vol-change{font-family:'Space Mono',monospace;font-size:12px;font-weight:700}
+.vol-bar-wrap{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.vol-bar-track{flex:1;height:4px;background:rgba(255,255,255,0.06);border-radius:2px;overflow:hidden}
+.vol-bar-fill{height:100%;background:linear-gradient(90deg,#ff6d00,#ffab00);border-radius:2px;box-shadow:0 0 5px #ff6d0055;transition:width 1s ease}
+.vol-ratio-text{flex-shrink:0;font-family:'Space Mono',monospace;font-size:12px;color:#ff6d00;font-weight:700}
+.vol-stats{display:flex;gap:14px;flex-wrap:wrap}
+.stat-item{}
+.stat-label{font-size:7px;color:#333;letter-spacing:1px;font-family:'Space Mono',monospace}
+.stat-val{font-size:10.5px;font-family:'Space Mono',monospace}
+
+#footer{max-width:1100px;margin:18px auto 0;text-align:center;font-size:9px;color:#1a1a28;font-family:'Space Mono',monospace}
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div>
+    <div id="logo">TOP<span>3</span> <span style="font-size:10px;color:#252535;font-family:'Space Mono',monospace;letter-spacing:3px;vertical-align:middle">MARKET BRIEF</span></div>
+    <div id="sub">Yahoo Finance · CNBC · MarketWatch — 공개 데이터</div>
+  </div>
+  <div id="meta">
+    <div id="ts"></div>
+    <div id="live"><div id="liveDot"></div><span id="liveText">LIVE</span></div>
+  </div>
+</div>
+
+<div id="grid">
+  <div class="section section-news" id="sec-news">
+    <div class="sec-head">
+      <div class="sec-title"><span>🔥</span><h2>핫 뉴스 TOP 3</h2></div>
+      <button class="refresh-btn" onclick="loadNews()">↻ 갱신</button>
+    </div>
+    <div id="news-body"></div>
+  </div>
+  <div class="section section-uv" id="sec-uv">
+    <div class="sec-head">
+      <div class="sec-title"><span>💎</span><h2>저평가 주식 TOP 3</h2></div>
+      <button class="refresh-btn" onclick="loadUV()">↻ 갱신</button>
+    </div>
+    <div id="uv-body"></div>
+  </div>
+  <div class="section section-vol" id="sec-vol">
+    <div class="sec-head">
+      <div class="sec-title"><span>🚀</span><h2>거래량 폭발 TOP 3</h2></div>
+      <button class="refresh-btn" onclick="loadVol()">↻ 갱신</button>
+    </div>
+    <div id="vol-body"></div>
+  </div>
+</div>
+
+<div id="footer">⚠ 투자 참고용 · 투자 권유 아님 · US Market 기준 · 저평가: PER 18이하 · 거래량: 3개월 평균比</div>
+
+<script>
+// ── timestamp
+(function(){
+  const n=new Date();
+  document.getElementById('ts').textContent=
+    String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')+' KST';
+})();
+
+// ── proxy
+async function pf(url){
+  // allorigins
+  try{
+    const r=await fetch('https://api.allorigins.win/get?url='+encodeURIComponent(url),{signal:AbortSignal.timeout(9000)});
+    const j=await r.json();
+    if(j&&j.contents) return JSON.parse(j.contents);
+  }catch(e){}
+  // corsproxy fallback
+  const r2=await fetch('https://corsproxy.io/?'+encodeURIComponent(url),{signal:AbortSignal.timeout(9000)});
+  return r2.json();
+}
+
+// ── Yahoo Finance quote batch
+async function yfQ(syms){
+  const url='https://query1.finance.yahoo.com/v6/finance/quote?symbols='+syms.join(',')
+    +'&fields=symbol,shortName,longName,regularMarketPrice,regularMarketChangePercent,'
+    +'regularMarketVolume,averageDailyVolume3Month,trailingPE,priceToBook,'
+    +'fiftyTwoWeekHigh,sector';
+  const d=await pf(url);
+  return d?.quoteResponse?.result||[];
+}
+
+const VALUE_POOL=['BRK-B','JPM','BAC','WFC','C','GS','XOM','CVX','COP','T','VZ','PFE','MRK','ABBV','INTC','IBM','F','GM','MO','KO','JNJ','MMM','CAT'];
+const VOL_POOL  =['NVDA','TSLA','AMD','AAPL','META','AMZN','MSFT','PLTR','MARA','RIOT','COIN','SOFI','RIVN','NIO','SPY','QQQ','SQQQ','TQQQ','AAL','CCL','SNAP','UBER','RBLX','F','BAC','PFE','INTC','T'];
+
+const NEWS_FEEDS=[
+  {url:'https://feeds.finance.yahoo.com/rss/2.0/headline?s=%5EGSPC&region=US&lang=en-US',name:'Yahoo Finance'},
+  {url:'https://www.cnbc.com/id/10000664/device/rss/rss.html',name:'CNBC'},
+  {url:'https://feeds.marketwatch.com/marketwatch/topstories/',name:'MarketWatch'},
+  {url:'https://feeds.a.dj.com/rss/RSSMarketsMain.xml',name:'WSJ'},
+];
+
+// ── helpers
+function ago(s){
+  if(!s)return'최근';
+  const d=Date.now()-new Date(s).getTime(),m=Math.floor(d/60000),h=Math.floor(m/60);
+  return h>0?h+'시간 전':m>0?m+'분 전':'방금';
+}
+function imp(t){
+  const s=(t||'').toLowerCase();
+  if(['surge','gain','rise','rally','record','beat','boom','soar','jump','profit'].some(w=>s.includes(w)))return'bullish';
+  if(['fall','drop','decline','crash','loss','plunge','fear','warn','risk','recession'].some(w=>s.includes(w)))return'bearish';
+  return'neutral';
+}
+const IMP={bullish:{c:'#00e676',l:'상승'},bearish:{c:'#ff4545',l:'하락'},neutral:{c:'#ffab00',l:'중립'}};
+function fv(n){if(!n)return'—';if(n>=1e9)return(n/1e9).toFixed(1)+'B';if(n>=1e6)return(n/1e6).toFixed(1)+'M';if(n>=1e3)return(n/1e3).toFixed(0)+'K';return''+n}
+function fp(n){if(n==null)return'N/A';return(n>0?'+':'')+n.toFixed(2)+'%'}
+function cn(s){return(s||'').replace(/,?\s*(Inc\.?|Corp\.?|Ltd\.?|LLC|PLC|Co\.?)$/i,'').trim()}
+function clr(v,inv){const p=typeof v==='string'?v.startsWith('+'):v>0;return inv?(p?'#ff4545':'#00e676'):(p?'#00e676':'#ff4545')}
+
+// ── render helpers
+function spinner(){return'<div class="spinner-wrap"><div class="spinner"></div><div class="spinner-text">LOADING</div></div>'}
+function errBox(fn){return`<div class="err-wrap"><div class="err-icon">⚠</div><div class="err-msg">데이터를 가져오지 못했습니다</div><button class="err-btn" onclick="${fn}()">↻ 재시도</button></div>`}
+
+// ── NEWS
+async function loadNews(){
+  document.getElementById('news-body').innerHTML=spinner();
+  try{
+    const ps=NEWS_FEEDS.map(f=>
+      fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(f.url)+'&count=1',{signal:AbortSignal.timeout(8000)})
+        .then(r=>r.json()).then(d=>({d,name:f.name})).catch(()=>null)
+    );
+    const res=await Promise.all(ps);
+    const items=[];
+    for(const r of res){
+      if(!r||r.d?.status!=='ok'||!r.d.items?.[0])continue;
+      const it=r.d.items[0];
+      const raw=(it.title||'')+' '+(it.description||'');
+      const txt=raw.replace(/<[^>]*>/g,'').replace(/&\w+;/g,' ').trim();
+      const im=IMP[imp(raw)];
+      items.push({
+        rank:items.length+1,
+        headline:(it.title||'').replace(/<[^>]*>/g,''),
+        summary:txt.slice(0,145)+'…',
+        source:r.name,
+        im,
+        timeAgo:ago(it.pubDate),
+        link:it.link||'#'
+      });
+      if(items.length===3)break;
+    }
+    if(!items.length)throw new Error('no news');
+    document.getElementById('news-body').innerHTML=items.map((it,i)=>`
+      <div class="card" style="animation-delay:${i*.07}s">
+        <div class="card-inner">
+          <div class="rank-badge" style="background:${it.im.c}18;border:1px solid ${it.im.c}40;color:${it.im.c}">${it.rank}</div>
+          <div class="card-body">
+            <div class="news-meta">
+              <span class="impact-badge" style="background:${it.im.c}20;color:${it.im.c};border:1px solid ${it.im.c}40">${it.im.l}</span>
+              <span class="news-source">${it.timeAgo} · ${it.source}</span>
+            </div>
+            <a class="news-headline" href="${it.link}" target="_blank" rel="noopener">${it.headline}</a>
+            <div class="news-summary">${it.summary}</div>
+          </div>
+        </div>
+      </div>`).join('');
+  }catch(e){
+    document.getElementById('news-body').innerHTML=errBox('loadNews');
+  }
+}
+
+// ── UNDERVALUED
+async function loadUV(){
+  document.getElementById('uv-body').innerHTML=spinner();
+  try{
+    const half=Math.ceil(VALUE_POOL.length/2);
+    const [a,b]=await Promise.all([yfQ(VALUE_POOL.slice(0,half)),yfQ(VALUE_POOL.slice(half))]);
+    const quotes=[...a,...b];
+    const filtered=quotes
+      .filter(q=>q.regularMarketPrice&&q.trailingPE>0&&q.trailingPE<18&&q.priceToBook>0)
+      .sort((a,b)=>a.trailingPE-b.trailingPE)
+      .slice(0,3);
+    if(!filtered.length)throw new Error('no data');
+    document.getElementById('uv-body').innerHTML=filtered.map((q,i)=>{
+      const hi=q.fiftyTwoWeekHigh;
+      const up=hi?((hi-q.regularMarketPrice)/q.regularMarketPrice*100):null;
+      const uv=up!=null?fp(up):'N/A';
+      const uvC=up>0?'#00e676':'#ff4545';
+      const chg=fp(q.regularMarketChangePercent);
+      const chgC=clr(q.regularMarketChangePercent||0);
+      return`<div class="card" style="animation-delay:${i*.07}s">
+        <div class="card-inner">
+          <div class="rank-badge" style="background:#00e67618;border:1px solid #00e67640;color:#00e676">${i+1}</div>
+          <div class="card-body">
+            <div class="ticker-row">
+              <span class="ticker">${q.symbol}</span>
+              <span class="stock-name">${cn(q.shortName||q.longName||q.symbol)}</span>
+              ${q.sector?`<span class="sector-tag">${q.sector}</span>`:''}
+            </div>
+            <div class="metric-grid">
+              <div class="metric-cell"><div class="metric-label">현재가</div><div class="metric-val" style="color:#bbb">$${(q.regularMarketPrice||0).toFixed(2)}</div></div>
+              <div class="metric-cell"><div class="metric-label">52주고가</div><div class="metric-val" style="color:#999">${hi?'$'+hi.toFixed(2):'N/A'}</div></div>
+              <div class="metric-cell"><div class="metric-label">상승여력</div><div class="metric-val" style="color:${uvC};font-weight:700">${uv}</div></div>
+              <div class="metric-cell"><div class="metric-label">PER</div><div class="metric-val" style="color:#999">${q.trailingPE?q.trailingPE.toFixed(1)+'x':'N/A'}</div></div>
+              <div class="metric-cell"><div class="metric-label">PBR</div><div class="metric-val" style="color:#999">${q.priceToBook?q.priceToBook.toFixed(2)+'x':'N/A'}</div></div>
+            </div>
+            <div class="today-row"><span class="today-label">TODAY</span><span class="today-val" style="color:${chgC}">${chg}</span></div>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }catch(e){
+    document.getElementById('uv-body').innerHTML=errBox('loadUV');
+  }
+}
+
+// ── VOLUME
+async function loadVol(){
+  document.getElementById('vol-body').innerHTML=spinner();
+  try{
+    const half=Math.ceil(VOL_POOL.length/2);
+    const [a,b]=await Promise.all([yfQ(VOL_POOL.slice(0,half)),yfQ(VOL_POOL.slice(half))]);
+    const quotes=[...a,...b];
+    const ranked=quotes
+      .filter(q=>q.regularMarketVolume>0&&q.averageDailyVolume3Month>0)
+      .map(q=>({...q,ratio:q.regularMarketVolume/q.averageDailyVolume3Month}))
+      .sort((a,b)=>b.ratio-a.ratio)
+      .slice(0,3);
+    if(!ranked.length)throw new Error('no data');
+    document.getElementById('vol-body').innerHTML=ranked.map((q,i)=>{
+      const bar=Math.min((q.ratio/7)*100,100);
+      const chg=fp(q.regularMarketChangePercent);
+      const chgC=clr(q.regularMarketChangePercent||0);
+      return`<div class="card" style="animation-delay:${i*.07}s">
+        <div class="card-inner">
+          <div class="rank-badge" style="background:#ff6d0018;border:1px solid #ff6d0040;color:#ff6d00">${i+1}</div>
+          <div class="card-body">
+            <div class="vol-top">
+              <div class="ticker-row" style="margin-bottom:0">
+                <span class="ticker">${q.symbol}</span>
+                <span class="stock-name">${cn(q.shortName||q.longName||q.symbol)}</span>
+              </div>
+              <span class="vol-change" style="color:${chgC}">${chg}</span>
+            </div>
+            <div class="vol-bar-wrap">
+              <div class="vol-bar-track"><div class="vol-bar-fill" style="width:${bar}%"></div></div>
+              <span class="vol-ratio-text">${q.ratio.toFixed(1)}x 평균比</span>
+            </div>
+            <div class="vol-stats">
+              <div class="stat-item"><div class="stat-label">현재가</div><div class="stat-val" style="color:#bbb">$${(q.regularMarketPrice||0).toFixed(2)}</div></div>
+              <div class="stat-item"><div class="stat-label">거래량</div><div class="stat-val" style="color:#bbb">${fv(q.regularMarketVolume)}</div></div>
+              <div class="stat-item"><div class="stat-label">평균(3M)</div><div class="stat-val" style="color:#444">${fv(q.averageDailyVolume3Month)}</div></div>
+              ${q.sector?`<div class="stat-item"><div class="stat-label">섹터</div><div class="stat-val" style="color:#333">${q.sector}</div></div>`:''}
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }catch(e){
+    document.getElementById('vol-body').innerHTML=errBox('loadVol');
+  }
+}
+
+// ── init
+loadNews();
+loadUV();
+loadVol();
+</script>
+</body>
+</html>
